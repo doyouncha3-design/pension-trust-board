@@ -221,6 +221,28 @@ details.src summary{cursor:pointer;font-weight:600;color:var(--ink)}
 details.src dl{display:grid;grid-template-columns:1fr;gap:2px;margin:10px 0 0}
 details.src dt{font-weight:600;color:var(--ink);margin-top:8px}
 details.src dd{margin:0}
+/* 라인업 현황 */
+.mnav{display:inline-flex;align-items:center;gap:6px}
+.mnav b{font-size:16px;min-width:104px;text-align:center}
+.mnav .btn{padding:7px 11px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--ink-2);margin-bottom:8px}
+.legend .lg{display:inline-flex;align-items:center;gap:5px}
+.legend i{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:5px;font-size:11.5px;font-weight:800}
+.msum{display:grid;gap:4px;font-size:13px;margin-bottom:10px}
+.msum b{font-weight:700}
+.mx td.st{height:42px;font-size:12.5px;font-weight:800;color:var(--line)}
+.mx.ed td.st{cursor:pointer}
+.mx.ed td.st:not([class*="st-"]){color:var(--muted)}
+.st-b{background:color-mix(in srgb,var(--warn) 70%,var(--surface))!important;color:#3a2700!important}
+.st-d{background:var(--good)!important;color:#fff!important}
+.st-s{background:var(--accent)!important;color:#fff!important}
+.st-r{background:var(--crit)!important;color:#fff!important}
+.st-y{background:var(--surface-2)!important;color:var(--ink-2)!important;box-shadow:inset 0 0 0 1px var(--line)}
+.mdel{border:0;background:transparent;color:var(--crit-ink);font-size:11px;font-weight:600;padding:0 2px;text-decoration:underline}
+.stbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stb{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:13px 8px;font-size:14.5px;font-weight:700;color:var(--ink)}
+.stb[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:1px}
+
 /* 로그인 화면 · 열람자 관리 */
 .gate{position:fixed;inset:0;z-index:100;background:var(--bg,var(--surface));display:grid;place-items:center;padding:20px}
 .gate-in{width:min(380px,100%);display:grid;gap:14px;justify-items:center;text-align:center}
@@ -330,6 +352,26 @@ details.src dd{margin:0}
 
 </div><!-- /tab-etf -->
 
+<!-- ===== 탭: ETF 라인업 현황 ===== -->
+<div class="tab" id="tab-lineup" hidden>
+<div class="ctl" id="mCtl">
+  <div class="mnav"><button type="button" class="btn" id="mPrev" aria-label="이전 달">◀</button><b id="mLabel" class="num"></b><button type="button" class="btn" id="mNext" aria-label="다음 달">▶</button></div>
+  <button type="button" class="btn sp" id="mEditBtn">상태 편집</button>
+</div>
+<section style="margin-top:6px">
+  <div class="sec-head"><h2>월별 라인업 현황</h2><p id="mDesc"></p></div>
+  <div class="legend" id="mLegend"></div>
+  <div class="msum num" id="mSum"></div>
+  <div class="acts" id="mActs" style="margin-bottom:8px"></div>
+  <div id="mTable"></div>
+  <p class="note">비예금위원회 부의 결과를 달마다 기록합니다. 여기 상태는 ETF 스크리너의 O/X와 따로 관리됩니다. 편입이 끝나면 스크리너에서도 O로 바꿔 주세요.</p>
+</section>
+<section>
+  <div class="sec-head"><h2>월별 요약</h2><p>완료 = 부의완료 + 수관전용 · 줄을 누르면 그 달로 이동</p></div>
+  <div class="card"><div class="tbl-wrap"><table class="heat" id="mHist"></table></div></div>
+</section>
+</div>
+
 <!-- ===== 탭: 열람자 관리 (관리자에게만 보임) ===== -->
 <div class="tab" id="tab-admin" hidden>
 <section style="margin-top:14px">
@@ -347,7 +389,7 @@ details.src dd{margin:0}
   </div>
 </section>
 <section>
-  <div class="sec-head"><h2>데이터 백업</h2><p>라인업·즐겨찾기·신규 ETF·추이 기록</p></div>
+  <div class="sec-head"><h2>데이터 백업</h2><p>라인업·즐겨찾기·신규 ETF·추이 기록·월별 현황</p></div>
   <div class="card">
     <div class="adm-acts"><button type="button" class="btn" id="expBtn">파일로 내보내기</button><button type="button" class="btn" id="impBtn">파일에서 가져오기</button><input type="file" id="impFile" accept=".json,application/json" hidden></div>
     <p class="note">가져오기는 파일에 들어 있는 은행·채널의 체크를 파일 내용으로 바꿉니다.</p>
@@ -386,6 +428,21 @@ details.src dd{margin:0}
     <div class="nlist" id="nList"></div>
   </div>
 </div>
+<div class="ov" id="stOv" hidden>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="stT" style="width:min(380px,100%)">
+    <div><h3 id="stT" style="font-size:17px"></h3><p id="stN" style="font-size:13px;color:var(--ink-2)"></p></div>
+    <div class="stbtns" id="stBtns"></div>
+    <div class="da"><button type="button" class="btn" id="stCancel">취소</button></div>
+  </div>
+</div>
+<div class="ov" id="mAddOv" hidden>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="mAddT">
+    <h3 id="mAddT" style="font-size:17px"></h3>
+    <label for="mQ">ETF 찾기<input id="mQ" type="search" autocomplete="off" placeholder="이름 또는 종목코드"></label>
+    <div class="nlist" id="mRes"></div>
+    <div class="da"><button type="button" class="btn" id="mAddClose">닫기</button></div>
+  </div>
+</div>
 <div class="toast" id="toast" hidden></div>
 
 <script id="etfdata" type="application/json">[["0261H0","KODEX 미국나스닥100미국채혼합50",7,1444,"20261110"],["0252P0","KoAct 코리아TOP5플러스채권혼합50액티브",7,93,"20261027"],["0254C0","KODEX 27-12 금융채(AA-이상)액티브",6,7724,"20261020"],["0254S0","KODEX 미국배당다우존스액티브",4,972,"20261020"],["0241D0","KODEX 미국AI에이전트액티브",4,328,"20261013"],["0238F0","KODEX 미국AI메모리TOP2플러스",4,271,"20260915"],["0231Z0","KODEX 코리아TDF2065액티브 적격",7,149,"20260825"],["0225V0","KODEX 미국CPU반도체TOP10",4,249,"20260804"],["0222D0","KoAct 고배당액티브",2,662,"20260728"],["0219E0","KODEX 200커버드콜액티브",2,11122,"20260714"],["0219B0","KoAct 광통신&위성네트워크액티브",2,90,"20260714"],["0209D0","KODEX 전고체배터리ESS TOP2플러스",2,2497,"20260623"],["0204D0","KODEX 현대차로보틱스밸류체인TOP3플러스",2,1662,"20260609"],["0193T0","KODEX SK하이닉스단일종목레버리지",2,10796,"20260527"],["0193W0","KODEX 삼성전자단일종목레버리지",2,6642,"20260527"],["0193G0","KoAct 코스피액티브",1,982,"20260519"],["0190G0","KODEX 반도체타겟위클리커버드콜",2,1103,"20260512"],["0186L0","KoAct 미국로봇피지컬AI액티브",4,158,"20260428"],["0174B0","KoAct 글로벌AI메모리반도체액티브",7,672,"20260414"],["0177N0","KODEX 삼성전자SK하이닉스채권혼합50",7,13091,"20260407"],["0173Y0","KODEX 미국AI광통신네트워크",4,2610,"20260331"],["0167Z0","KODEX 미국우주항공",4,2699,"20260317"],["0163Y0","KoAct 코스닥액티브",1,4012,"20260310"],["0162M0","KODEX 금융채1~2년(AA-이상)PLUS액티브",6,3574,"20260226"],["0162L0","KODEX 차이나AI반도체TOP10",4,655,"20260226"],["0154H0","KoAct 차이나바이오헬스케어액티브",4,39,"20260127"],["0153K0","KODEX 주주환원고배당주",2,2101,"20260120"],["0151S0","KODEX 미국AI반도체TOP3플러스",4,1438,"20260113"],["0150K0","KoAct 수소전력ESS인프라액티브",2,253,"20260113"],["0144L0","KODEX 미국성장커버드콜액티브",4,3009,"20251223"],["0144M0","KODEX 미국드론UAM TOP10",4,138,"20251223"],["0132H0","KODEX 미국원자력SMR",4,303,"20251125"],["0132D0","KoAct 글로벌K컬처밸류체인액티브",7,47,"20251125"],["0113G0","KoAct 미국바이오헬스케어액티브",4,107,"20251111"],["0119H0","KODEX 28-12 회사채(AA-이상)액티브",6,5470,"20251104"],["0117L0","KODEX 26-12 금융채(AA-이상)액티브",6,3557,"20251028"],["0115D0","KODEX 조선TOP10",2,1310,"20251028"],["0115E0","KODEX 코리아소버린AI",2,477,"20251021"],["0104H0","KoAct 미국나스닥채권혼합50액티브",7,1235,"20250930"],["0098F0","KODEX 원자력SMR",2,1754,"20250916"],["0100K0","KODEX 방산TOP10레버리지",2,249,"20250916"],["0093D0","KoAct 팔란티어밸류체인액티브",7,154,"20250826"],["0091C0","KODEX 미국10년국채액티브(H)",6,2041,"20250819"],["0089D0","KODEX 금융고배당TOP10",2,2109,"20250812"],["0089C0","KODEX 미국S&P500변동성확대시커버드콜",4,238,"20250812"],["0082V0","KODEX TDF2060액티브 적격",7,1772,"20250722"],["0080G0","KODEX 방산TOP10",2,2523,"20250715"],["0074K0","KoAct K수출핵심기업TOP30액티브",2,921,"20250708"],["0068M0","KODEX 미국S&P500버퍼6월액티브",4,98,"20250624"],["0064K0","KODEX 금액티브",5,1331,"20250617"],["0065G0","KODEX 차이나테크TOP10",4,115,"20250617"],["0028X0","KODEX 미국금융테크액티브",4,127,"20250527"],["0051A0","KoAct 브로드컴밸류체인액티브",4,112,"20250520"],["0048J0","KODEX 미국머니마켓액티브",6,10546,"20250513"],["0048K0","KODEX 차이나휴머노이드로봇",4,1201,"20250513"],["0041E0","KODEX 미국S&P500액티브",4,1243,"20250422"],["0041D0","KODEX 미국AI소프트웨어TOP10",4,488,"20250422"],["0038A0","KODEX 미국휴머노이드로봇",4,2339,"20250415"],["0000H0","KODEX 인도Nifty미드캡100",2,114,"20250408"],["0026E0","KODEX 미국S&P500버퍼3월액티브",4,207,"20250325"],["0020H0","KoAct 글로벌양자컴퓨팅액티브",4,352,"20250311"],["0015B0","KoAct 미국나스닥성장기업액티브",4,4783,"20250225"],["0007F0","KODEX 27-12 회사채(AA-이상)액티브",6,8865,"20250114"],["0005A0","KODEX 미국S&P500데일리커버드콜OTM",4,1878,"20250107"],["498410","KODEX 금융고배당TOP10타겟위클리커버드콜",2,8175,"20241217"],["497780","KoAct 미국천연가스인프라액티브",4,180,"20241210"],["498400","KODEX 200타겟위클리커버드콜",2,50962,"20241203"],["495850","KODEX 코리아밸류업",1,5034,"20241104"],["495230","KoAct 코리아밸류업액티브",1,1826,"20241104"],["494890","KODEX 200액티브",1,7200,"20241029"],["494300","KODEX 미국나스닥100데일리커버드콜OTM",4,9041,"20241022"],["494310","KODEX 반도체레버리지",2,6163,"20241022"],["491090","KODEX 미국테크TOP3플러스",4,215,"20240910"],["490330","KoAct 미국치매&뇌질환치료제액티브",4,43,"20240903"],["489250","KODEX 미국배당다우존스",4,6301,"20240813"],["488770","KODEX 머니마켓액티브",7,123750,"20240806"],["487950","KODEX 대만테크고배당다우존스",4,153,"20240723"],["487240","KODEX AI전력핵심설비",2,24143,"20240709"],["487230","KODEX 미국AI전력핵심인프라",4,10323,"20240709"],["487130","KoAct AI인프라액티브",2,283,"20240709"],["485540","KODEX 미국AI테크TOP10",4,2597,"20240625"],["484790","KODEX 미국30년국채액티브(H)",6,5820,"20240618"],["483280","KODEX 미국AI테크TOP10타겟커버드콜",4,3635,"20240528"],["483290","KODEX 미국배당다우존스타겟커버드콜",4,1758,"20240528"],["482030","KoAct 반도체&2차전지핵심소재액티브",2,79,"20240514"],["477730","KODEX 인도타타그룹",4,214,"20240508"],["481060","KODEX 미국30년국채타겟커버드콜(합성 H)",6,6904,"20240430"],["481050","KODEX CD1년금리플러스액티브(합성)",6,27175,"20240423"],["476800","KODEX 한국부동산리츠인프라",7,4483,"20240305"],["476850","KoAct 배당성장액티브",1,896,"20240227"],["476070","KODEX 글로벌비만치료제TOP2 Plus",4,281,"20240214"],["475080","KODEX 테슬라커버드콜채권혼합액티브",7,2726,"20240123"],["475070","KoAct 글로벌친환경전력인프라액티브",4,246,"20240118"],["473460","KODEX 미국서학개미",4,1419,"20231227"],["473290","KODEX 26-12 회사채(AA-이상)액티브",6,1537,"20231212"],["471990","KODEX AI반도체핵심장비",2,4357,"20231121"],["471040","KoAct 글로벌AI&로봇액티브",4,1783,"20231121"],["471230","KODEX 국고채10년액티브",6,5251,"20231114"],["468380","KODEX iShares미국하이일드액티브",6,872,"20231019"],["468630","KODEX iShares미국투자등급회사채액티브",6,305,"20231019"],["468370","KODEX iShares미국인플레이션국채액티브",6,166,"20231019"],["462900","KoAct 바이오헬스케어액티브",2,3316,"20230803"],["463680","KODEX 미국S&P500테크놀로지",4,1072,"20230801"],["463640","KODEX 미국S&P500유틸리티",4,101,"20230801"],["463690","KODEX 미국S&P500커뮤니케이션",4,91,"20230801"],["462330","KODEX 2차전지산업레버리지",2,5798,"20230704"],["461950","KODEX 2차전지핵심소재10",2,1580,"20230704"],["461450","KODEX 코스닥글로벌",1,171,"20230629"],["459580","KODEX CD금리액티브(합성)",6,62919,"20230608"],["459560","KODEX 테슬라밸류체인FactSet",4,313,"20230608"],["457690","KODEX 33-06 국고채액티브",6,175,"20230531"],["457700","KODEX 53-09 국고채액티브",6,133,"20230531"],["456250","KODEX 유럽명품TOP10 STOXX",4,85,"20230425"],["453810","KODEX 인도Nifty50",4,3439,"20230421"],["453820","KODEX 인도Nifty50레버리지(합성)",4,158,"20230421"],["455030","KODEX 미국달러SOFR금리액티브(합성)",6,5256,"20230404"],["453640","KODEX 미국S&P500헬스케어",4,681,"20230321"],["453650","KODEX 미국S&P500금융",4,453,"20230321"],["453630","KODEX 미국S&P500필수소비재",4,173,"20230321"],["453660","KODEX 미국S&P500경기소비재",4,118,"20230321"],["446690","KODEX 아시아AI반도체exChina액티브",4,206,"20230201"],["450190","KODEX 한중반도체(합성)",4,222,"20221222"],["450180","KODEX 한중전기차(합성)",7,54,"20221222"],["449180","KODEX 미국S&P500(H)",4,10952,"20221202"],["449190","KODEX 미국나스닥100(H)",4,5449,"20221202"],["448330","KODEX 삼성전자채권혼합",1,11829,"20221129"],["445290","KODEX 로봇액티브",2,9504,"20221115"],["445150","KODEX 친환경조선해운액티브",2,352,"20221115"],["441640","KODEX 미국배당커버드콜액티브",4,16128,"20220927"],["439860","KODEX ESG종합채권(A-이상)액티브",6,4205,"20220823"],["439870","KODEX 국고채30년액티브",6,2496,"20220823"],["437080","KODEX 미국종합채권ESG액티브(H)",6,2104,"20220809"],["437070","KODEX 아시아달러채권ESG플러스액티브",6,190,"20220809"],["434060","KODEX TDF2050액티브 적격",7,5845,"20220630"],["433980","KODEX TDF2040액티브 적격",7,1874,"20220630"],["433970","KODEX TDF2030액티브 적격",7,909,"20220630"],["428510","KODEX 차이나AI테크액티브",4,274,"20220517"],["428560","KODEX 미국ETF산업Top10 Indxx",4,127,"20220517"],["423160","KODEX KOFR금리액티브(합성)",6,37604,"20220426"],["419430","KODEX 차이나2차전지MSCI(합성)",4,167,"20220322"],["419420","KODEX 미국클린에너지나스닥",4,83,"20220322"],["415340","KODEX 차이나과창판STAR50(합성)",4,236,"20220113"],["411420","KODEX 미국나스닥AI테크액티브",4,1043,"20211222"],["409820","KODEX 미국나스닥100레버리지(합성 H)",4,2045,"20211209"],["409810","KODEX 미국나스닥100선물인버스(H)",4,132,"20211209"],["404260","KODEX 기후변화솔루션",2,151,"20211029"],["401470","KODEX 메타버스액티브",2,497,"20211013"],["400570","KODEX 유럽탄소배출권선물ICE(H)",4,117,"20210930"],["395160","KODEX AI반도체TOP2플러스",2,29721,"20210730"],["395170","KODEX Top10동일가중",2,233,"20210730"],["395150","KODEX 웹툰&드라마",2,91,"20210730"],["390390","KODEX 미국반도체",4,9809,"20210630"],["390400","KODEX 미국스마트모빌리티S&P",4,44,"20210630"],["385510","KODEX 신재생에너지액티브",2,2721,"20210525"],["385520","KODEX 자율주행액티브",2,269,"20210525"],["379800","KODEX 미국S&P500",4,102769,"20210409"],["379810","KODEX 미국나스닥100",4,92709,"20210409"],["375770","KODEX 탄소효율그린뉴딜",2,325,"20210205"],["373490","KODEX 코리아혁신성장액티브",2,111,"20201224"],["372330","KODEX 차이나항셍테크",4,801,"20201216"],["368680","KODEX K-뉴딜디지털플러스",2,56,"20201110"],["364690","KODEX 혁신기술테마액티브",1,174,"20200929"],["363570","KODEX 장기종합채권(AA-이상)액티브",6,1889,"20200925"],["363580","KODEX 200IT TR",2,1728,"20200925"],["360140","KODEX 200롱코스닥150숏선물",2,444,"20200821"],["360150","KODEX 코스닥150롱코스피200숏선물",2,139,"20200821"],["359210","KODEX 코스피TR",1,769,"20200721"],["352560","KODEX 미국부동산리츠(H)",7,493,"20200513"],["352540","KODEX 일본부동산리츠(H)",7,344,"20200513"],["337160","KODEX 200ESG",2,1287,"20191114"],["337140","KODEX 코스피대형주",2,527,"20191114"],["337120","KODEX 멀티팩터",2,159,"20191114"],["337150","KODEX 200exTOP",2,122,"20191114"],["329650","KODEX TRF3070",7,2226,"20190704"],["329670","KODEX TRF7030",7,825,"20190704"],["329660","KODEX TRF5050",7,807,"20190704"],["325010","KODEX 성장주",2,1019,"20190531"],["325020","KODEX 배당가치",2,752,"20190531"],["315930","KODEX Top5PlusTR",2,7354,"20190122"],["314250","KODEX 미국빅테크10(H)",4,5807,"20190110"],["308620","KODEX 미국10년국채선물",6,1022,"20181019"],["306950","KODEX KRX300레버리지",3,322,"20181016"],["305720","KODEX 2차전지산업",2,14829,"20180912"],["304660","KODEX 미국30년국채울트라선물(H)",6,1217,"20180912"],["304670","KODEX 미국30년국채울트라선물인버스(H)",6,76,"20180912"],["304940","KODEX 미국나스닥100선물(H)",4,1002,"20180830"],["300950","KODEX 게임산업",2,200,"20180724"],["298770","KODEX 한국대만IT프리미어",4,649,"20180611"],["292770","KODEX 국채선물3년인버스",6,720,"20180413"],["292190","KODEX KRX300",1,548,"20180326"],["291890","KODEX MSCI EM선물(H)",4,56,"20180323"],["289040","KODEX MSCI KOREA ESG유니버설",2,155,"20180207"],["283580","KODEX 차이나CSI300",4,2058,"20171213"],["284430","KODEX 200미국채혼합50",6,16633,"20171130"],["278530","KODEX 200TR",1,59855,"20171121"],["278540","KODEX MSCI Korea TR",1,17886,"20171109"],["280930","KODEX 미국러셀2000(H)",4,202,"20171109"],["280940","KODEX 골드선물인버스(H)",5,29,"20171109"],["279530","KODEX 고배당주",2,3754,"20171017"],["279540","KODEX 최소변동성",2,105,"20171017"],["276990","KODEX 글로벌로봇(합성)",4,370,"20170817"],["276970","KODEX 미국S&P500배당귀족커버드콜(합성 H)",4,390,"20170810"],["275300","KODEX 우량주",2,394,"20170711"],["275280","KODEX 모멘텀주",2,289,"20170711"],["275290","KODEX 가치주",2,239,"20170711"],["273130","KODEX 종합채권(AA-이상)액티브",6,32201,"20170629"],["273140","KODEX 단기변동금리부채권액티브",6,2798,"20170629"],["271050","KODEX WTI원유선물인버스(H)",5,1837,"20170613"],["271060","KODEX 3대농산물선물(H)",5,214,"20170613"],["269420","KODEX S&P글로벌인프라(합성)",4,225,"20170516"],["266370","KODEX IT",2,743,"20170328"],["266420","KODEX 헬스케어",2,652,"20170328"],["266360","KODEX K콘텐츠",2,319,"20170328"],["266410","KODEX 필수소비재",2,109,"20170328"],["266390","KODEX 경기소비재",2,88,"20170328"],["261260","KODEX 미국달러선물인버스2X",7,1915,"20161227"],["261240","KODEX 미국달러선물",7,596,"20161227"],["261270","KODEX 미국달러선물인버스",7,481,"20161227"],["261220","KODEX WTI원유선물(H)",5,408,"20161227"],["261250","KODEX 미국달러선물레버리지",7,279,"20161227"],["256750","KODEX 차이나심천ChiNext(합성)",4,311,"20161108"],["252670","KODEX 200선물인버스2X",3,8476,"20160922"],["252650","KODEX 200동일가중",1,112,"20160920"],["251350","KODEX MSCI선진국",4,4596,"20160817"],["251340","KODEX 코스닥150선물인버스",3,1841,"20160810"],["244580","KODEX 바이오",2,2099,"20160513"],["244620","KODEX 모멘텀Plus",2,113,"20160513"],["244670","KODEX 밸류Plus",2,41,"20160513"],["237350","KODEX 코스피100",1,7662,"20160127"],["237370","KODEX 코리아배당성장채권혼합",7,1573,"20160127"],["233740","KODEX 코스닥150레버리지",3,32476,"20151217"],["229720","KODEX KTOP30",1,142,"20151014"],["229200","KODEX 코스닥150",1,47958,"20151001"],["226980","KODEX 200 중소형",1,149,"20150901"],["226490","KODEX 코스피",1,11099,"20150824"],["223190","KODEX 200가치저변동",2,228,"20150626"],["219480","KODEX 미국S&P500선물(H)",4,1430,"20150529"],["218420","KODEX 미국S&P500에너지(합성)",4,473,"20150428"],["214980","KODEX 단기채권PLUS",6,17382,"20150303"],["213610","KODEX 삼성그룹밸류",2,2336,"20150108"],["211900","KODEX 코리아배당성장",2,826,"20141217"],["204450","KODEX 차이나H레버리지(H)",4,170,"20140912"],["200030","KODEX 미국S&P500산업재(합성)",4,436,"20140612"],["185680","KODEX 미국S&P바이오(합성)",4,243,"20131031"],["176950","KODEX 국채선물10년인버스",6,667,"20130531"],["169950","KODEX 차이나A50",4,170,"20130121"],["156080","KODEX MSCI Korea",1,233,"20120430"],["153130","KODEX 단기채권",6,7977,"20120222"],["152380","KODEX 국채선물10년",6,224,"20120120"],["144600","KODEX 은선물(H)",5,4986,"20110718"],["140700","KODEX 보험",2,456,"20110426"],["140710","KODEX 운송",2,136,"20110426"],["138910","KODEX 구리선물(H)",5,238,"20110315"],["138920","KODEX 콩선물(H)",5,61,"20110315"],["132030","KODEX 골드선물(H)",5,2901,"20101001"],["122630","KODEX 레버리지",3,39197,"20100222"],["117700","KODEX 건설",2,1804,"20091030"],["117680","KODEX 철강",2,217,"20091030"],["117460","KODEX 에너지화학",2,234,"20091012"],["114800","KODEX 인버스",3,7855,"20090916"],["114260","KODEX 국고채3년",6,4835,"20090729"],["102970","KODEX 증권",2,5437,"20080529"],["102960","KODEX 기계장비",2,96,"20080529"],["102780","KODEX 삼성그룹",2,24471,"20080521"],["101280","KODEX 일본TOPIX100",4,453,"20080220"],["099140","KODEX 차이나H",4,278,"20071010"],["091160","KODEX 반도체",2,38526,"20060627"],["091180","KODEX 자동차",2,2985,"20060627"],["091170","KODEX 은행",2,2572,"20060627"],["069500","KODEX 200",1,211300,"20021014"]]</script>
@@ -399,13 +456,15 @@ details.src dd{margin:0}
 // 새 탭 추가: 아래 배열에 {id,label} 한 줄 + 본문에 <div class="tab" id="tab-아이디"> 작성
 // admin:true 탭은 관리자에게만 보입니다
 var isAdmin=false;
-const TABS=[{id:'etf',label:'ETF 스크리너'},{id:'admin',label:'열람자 관리',admin:true}];
+var roReady=false;
+const TABS=[{id:'etf',label:'ETF 스크리너'},{id:'lineup',label:'라인업 현황'},{id:'admin',label:'열람자 관리',admin:true}];
 const $=id=>document.getElementById(id);
 function showTab(id){
   const tabs=TABS.filter(t=>!t.admin||isAdmin);
   if(!tabs.some(t=>t.id===id))id=tabs[0].id;
   $('tabs').innerHTML=tabs.map(t=>`<a href="#${t.id}"${t.id===id?' aria-current="page"':''}>${t.label}</a>`).join('');
   TABS.forEach(t=>{const el=$('tab-'+t.id);if(el)el.hidden=t.id!==id;});
+  if(roReady)ro();
 }
 window.addEventListener('hashchange',()=>showTab(location.hash.slice(1)));
 showTab(location.hash.slice(1));
@@ -694,7 +753,113 @@ function renderLog(){
   });
   $('logNote').textContent=top.length?'최근 14일 기록 중 최신 40건.':'아직 변경 기록이 없습니다.';
 }
-function renderAll(){renderTop();renderFav();renderChips();renderList();renderKpi();renderHeat();renderOverlap();renderTrend();renderLog();}
+function renderAll(){renderMon();renderTop();renderFav();renderChips();renderList();renderKpi();renderHeat();renderOverlap();renderTrend();renderLog();}
+
+/* ---------- 탭: ETF 라인업 현황 (월별 부의 현황판) ---------- */
+// 저장 위치: config/mon-YYYY-MM  { r:{코드:1|0}, c:{코드:{'kb-p':'d',...}}, u:{by,t} }
+const ST={b:['부의','의'],d:['부의완료','완'],s:['수관전용','수'],r:['부결','결'],y:['연기','기']};
+const STK=Object.keys(ST);
+let MON={};
+const MV={ym:dayId().slice(0,7),edit:false};
+const mEditable=()=>MV.edit&&writable();
+const ymLabel=ym=>ym.slice(0,4)+'년 '+(+ym.slice(5))+'월';
+function ymShift(ym,n){const d=new Date(+ym.slice(0,4),+ym.slice(5)-1+n,1);return d.getFullYear()+'-'+pad(d.getMonth()+1);}
+const monRows=ym=>{const m=MON[ym];if(!m)return[];return Object.keys(m.r).filter(c=>m.r[c]&&EMAP[c]).map(c=>EMAP[c]).sort((a,b)=>b.d.localeCompare(a.d)||a.n.localeCompare(b.n,'ko'));};
+const monCell=(ym,c,d)=>{const m=MON[ym],v=m&&m.c[c]&&m.c[c][d];return ST[v]?v:'';};
+function monCount(ym){
+  const o={p:{},t:{}};STK.forEach(k=>{o.p[k]=0;o.t[k]=0;});
+  monRows(ym).forEach(e=>DOCS.forEach(d=>{const v=monCell(ym,e.c,d);if(v)o[d.split('-')[1]][v]++;}));
+  return o;
+}
+async function monSave(ym,body){
+  setSave('저장 중…');
+  try{await db.doc('config/mon-'+ym).set(Object.assign({u:{by:uname,t:Date.now()}},body),{merge:true});setSave('저장됨 '+new Date().toLocaleTimeString('ko-KR'));}
+  catch(e){writeFail(e);}
+}
+function monLocal(ym){return MON[ym]||(MON[ym]={r:{},c:{}});}
+function monSet(ym,c,d,v){
+  if(!mEditable())return;
+  const m=monLocal(ym);(m.c[c]||(m.c[c]={}))[d]=v;schedule();
+  monSave(ym,{c:{[c]:{[d]:v}}});
+}
+function monAdd(ym,c){
+  if(!mEditable()||!EMAP[c])return;
+  monLocal(ym).r[c]=1;schedule();monSave(ym,{r:{[c]:1}});
+}
+function monDel(ym,c){
+  if(!mEditable())return;
+  const m=monLocal(ym),clear={};DOCS.forEach(d=>clear[d]='');
+  m.r[c]=0;m.c[c]=clear;schedule();monSave(ym,{r:{[c]:0},c:{[c]:clear}});
+}
+function monTable(ym){
+  const list=monRows(ym),ed=mEditable();
+  if(!list.length)return `<div class="empty">${ymLabel(ym)}에 등록된 ETF가 없습니다.${writable()?' "상태 편집"을 켜고 "ETF 추가"를 눌러 주세요.':''}</div>`;
+  let h=`<div class="mxw"><table class="mx both${ed?' ed':''}"><colgroup><col>${BANKS.map(()=>'<col class="cb"><col class="cb">').join('')}</colgroup><thead><tr><th class="nm" rowspan="2">ETF</th>`
+    +BANKS.map(([b,nm])=>`<th class="bk g0" colspan="2" style="--c:var(--b-${b})">${nm}</th>`).join('')+'</tr><tr>'
+    +BANKS.map(()=>'<th class="sub g0"><span class="s">연</span><span class="w">연금</span></th><th class="sub"><span class="s">신</span><span class="w">신탁</span></th>').join('')+'</tr></thead><tbody>';
+  list.forEach(e=>{
+    h+=`<tr><td class="nm"><div class="n1">${esc(e.n)}</div><div class="n2 num"><span>${e.c}</span>`
+      +(ed?`<button type="button" class="mdel" data-mdel="${e.c}" aria-label="${esc(e.n)} 이 달 목록에서 빼기">빼기</button>`:'')+'</div></td>';
+    for(const [b,nm] of BANKS)['p','t'].forEach((ch,i)=>{
+      const d=b+'-'+ch,v=monCell(ym,e.c,d);
+      h+=`<td class="st${v?' st-'+v:''}${i===0?' g0':''}" data-mc="${e.c}" data-md="${d}"${ed?' role="button" tabindex="0"':''} aria-label="${nm} ${CHN[ch]} ${v?ST[v][0]:'없음'}">${v?ST[v][1]:'·'}</td>`;
+    });
+    h+='</tr>';
+  });
+  return h+'</tbody></table></div>';
+}
+function renderMon(){
+  if(!$('tab-lineup'))return;
+  const ym=MV.ym,ed=mEditable(),cnt=monCount(ym);
+  $('mLabel').textContent=ymLabel(ym);
+  const eb=$('mEditBtn');eb.hidden=!writable();eb.textContent=ed?'편집 끝내기':'상태 편집';eb.className='btn sp'+(ed?' on':'');
+  $('mDesc').textContent=ed?'칸을 누르면 상태를 고를 수 있습니다':'연=연금, 신=신탁';
+  $('mLegend').innerHTML=STK.map(k=>`<span class="lg"><i class="st-${k}">${ST[k][1]}</i>${ST[k][0]}</span>`).join('');
+  const line=ch=>STK.filter(k=>cnt[ch][k]).map(k=>`${ST[k][0]} <b>${cnt[ch][k]}</b>`).join(' · ')||'없음';
+  $('mSum').innerHTML=`<div><span class="tag">연금</span> ${line('p')}</div><div><span class="tag">신탁</span> ${line('t')}</div>`;
+  $('mActs').innerHTML=ed?'<button type="button" class="btn pri" data-mact="add">ETF 추가</button>':'';
+  $('mTable').innerHTML=monTable(ym);
+  // 월별 요약
+  const yms=Object.keys(MON).filter(k=>monRows(k).length).sort().reverse().slice(0,24);
+  let h='<thead><tr><th>월</th><th>ETF</th><th>연금 완료</th><th>신탁 완료</th><th>부의 중</th><th>부결·연기</th></tr></thead><tbody>';
+  yms.forEach(k=>{const c=monCount(k);h+=`<tr data-ym="${k}" style="cursor:pointer"${k===ym?' class="sum"':''}><td>${ymLabel(k)}</td><td class="num">${monRows(k).length}</td><td class="num">${c.p.d+c.p.s}</td><td class="num">${c.t.d+c.t.s}</td><td class="num">${c.p.b+c.t.b}</td><td class="num">${c.p.r+c.t.r+c.p.y+c.t.y}</td></tr>`;});
+  $('mHist').innerHTML=yms.length?h+'</tbody>':'<tbody><tr><td>아직 기록이 없습니다.</td></tr></tbody>';
+}
+$('mPrev').addEventListener('click',()=>{MV.ym=ymShift(MV.ym,-1);schedule();});
+$('mNext').addEventListener('click',()=>{MV.ym=ymShift(MV.ym,1);schedule();});
+$('mEditBtn').addEventListener('click',()=>{MV.edit=!MV.edit;schedule();});
+$('mHist').addEventListener('click',e=>{const tr=e.target.closest('tr[data-ym]');if(tr){MV.ym=tr.dataset.ym;schedule();window.scrollTo({top:0,behavior:'smooth'});}});
+/* 상태 고르기 */
+let stSel=null;
+function openSt(c,d){
+  stSel={c,d,ym:MV.ym};const [b,ch]=d.split('-'),cur=monCell(MV.ym,c,d);
+  $('stT').textContent=`${BNAME[b]}은행 ${CHN[ch]}`;$('stN').textContent=EMAP[c]?EMAP[c].n:c;
+  $('stBtns').innerHTML=STK.map(k=>`<button type="button" class="stb st-${k}" data-st="${k}" aria-pressed="${cur===k}">${ST[k][0]}</button>`).join('')+'<button type="button" class="stb" data-st="">비우기</button>';
+  $('stOv').hidden=false;
+}
+$('stBtns').addEventListener('click',e=>{const b=e.target.closest('button[data-st]');if(!b||!stSel)return;monSet(stSel.ym,stSel.c,stSel.d,b.dataset.st);$('stOv').hidden=true;});
+$('stCancel').addEventListener('click',()=>$('stOv').hidden=true);
+$('stOv').addEventListener('click',e=>{if(e.target===$('stOv'))$('stOv').hidden=true;});
+$('tab-lineup').addEventListener('click',e=>{
+  const td=e.target.closest('td.st');if(td){if(mEditable())openSt(td.dataset.mc,td.dataset.md);return;}
+  const del=e.target.closest('button[data-mdel]');if(del){const c=del.dataset.mdel;if(confirm((EMAP[c]?EMAP[c].n:c)+'\n'+ymLabel(MV.ym)+' 목록에서 뺄까요? 입력한 상태도 지워집니다.'))monDel(MV.ym,c);return;}
+  if(e.target.closest('button[data-mact="add"]'))openMAdd();
+});
+/* 이 달에 ETF 추가 */
+function mAddList(){
+  const q=$('mQ').value.replace(/\s+/g,'').toUpperCase(),have=new Set(monRows(MV.ym).map(e=>e.c)),el=$('mRes');el.textContent='';
+  const list=ETF.filter(e=>!have.has(e.c)&&(!q||e.key.includes(q)||e.c.includes(q))).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,q?12:6);
+  if(!list.length){const d=document.createElement('div');d.className='empty';d.textContent='찾는 ETF가 없습니다. 새로 상장된 종목이면 ETF 스크리너 탭의 "신규 ETF 추가"로 먼저 등록해 주세요.';el.appendChild(d);return;}
+  list.forEach(e=>{const row=document.createElement('div'),t=document.createElement('span'),b=document.createElement('button');
+    t.textContent=`${e.n} · ${e.c}`;b.type='button';b.className='btn pri';b.textContent='추가';
+    b.addEventListener('click',()=>{monAdd(MV.ym,e.c);toast(e.n+' 추가됨');mAddList();});
+    row.append(t,b);el.appendChild(row);});
+}
+function openMAdd(){$('mAddT').textContent=ymLabel(MV.ym)+' 라인업 ETF 추가';$('mQ').value='';mAddList();$('mAddOv').hidden=false;$('mQ').focus();}
+$('mQ').addEventListener('input',mAddList);
+$('mAddClose').addEventListener('click',()=>$('mAddOv').hidden=true);
+$('mAddOv').addEventListener('click',e=>{if(e.target===$('mAddOv'))$('mAddOv').hidden=true;});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('stOv').hidden=true;$('mAddOv').hidden=true;}});
 
 /* ---------- 이벤트 ---------- */
 const resetLimit=()=>{V.limit=PAGE;};
@@ -792,8 +957,8 @@ $('nApply').addEventListener('click',()=>{
 });
 
 /* ---------- 부트 ---------- */
-const ro=()=>{const st=document.documentElement.style;st.setProperty('--top-h',$('top').offsetHeight+'px');st.setProperty('--ctl-h',$('ctl').offsetHeight+'px');};
-ro();if(window.ResizeObserver)new ResizeObserver(ro).observe($('top'));
+const ro=()=>{const st=document.documentElement.style;st.setProperty('--top-h',$('top').offsetHeight+'px');const c=document.querySelector('.tab:not([hidden]) .ctl');st.setProperty('--ctl-h',(c?c.offsetHeight:0)+'px');};
+roReady=true;ro();if(window.ResizeObserver)new ResizeObserver(ro).observe($('top'));
 renderAll();
 function setLive(cls,t){$('live').className='live '+cls;$('liveTxt').textContent=t;}
 /* 로그인 화면 */
@@ -836,6 +1001,11 @@ function start(){
     const o=snap.exists?(snap.data()||{}).items:null,m={};
     if(o&&typeof o==='object')for(const k in o)if(CODE.test(k)&&o[k]&&typeof o[k]==='object')m[k]={n:String(o[k].n||''),t:+o[k].t||7,d:String(o[k].d||''),by:String(o[k].by||''),at:+o[k].at||0};
     CUSTOM=m;rebuild();schedule();
+  },()=>{}));
+  unsubs.push(db.collection('config').onSnapshot(snap=>{
+    const m={};snap.docs.forEach(doc=>{const mt=/^mon-(\d{4}-\d{2})$/.exec(doc.id);if(!mt)return;const x=doc.data()||{};
+      m[mt[1]]={r:x.r&&typeof x.r==='object'?x.r:{},c:x.c&&typeof x.c==='object'?x.c:{}};});
+    MON=m;schedule();
   },()=>{}));
   unsubs.push(db.collection('days').limit(1000).onSnapshot(snap=>{
     const m={};snap.docs.forEach(doc=>{if(/^\d{4}-\d{2}-\d{2}$/.test(doc.id)){const x=doc.data()||{};m[doc.id]={counts:x.counts&&typeof x.counts==='object'?x.counts:{},ev:x.ev&&typeof x.ev==='object'?x.ev:{}};}});
@@ -890,7 +1060,7 @@ document.querySelectorAll('[data-copyurl]').forEach(b=>b.addEventListener('click
 
 /* ---------- 백업: 내보내기 · 가져오기 ---------- */
 function exportData(){
-  const o={v:1,at:new Date().toISOString(),lineup:{},favs:FAV.slice(),custom:CUSTOM,days:DAYS};
+  const o={v:1,at:new Date().toISOString(),lineup:{},favs:FAV.slice(),custom:CUSTOM,days:DAYS,mon:MON};
   DOCS.forEach(d=>{o.lineup[d]=Object.keys(LU[d]).filter(c=>LU[d][c]).sort();});
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));
   a.download='연금신탁보드-백업-'+dayId()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
@@ -902,6 +1072,7 @@ async function importData(o){
   if(Array.isArray(o.favs)&&o.favs.length)await db.doc('config/favs').set({order:o.favs.filter(c=>typeof c==='string'&&CODE.test(c))});
   if(o.custom&&typeof o.custom==='object'&&Object.keys(o.custom).length)await db.doc('config/custom').set({items:o.custom});
   if(o.days&&typeof o.days==='object')for(const id in o.days)if(/^\d{4}-\d{2}-\d{2}$/.test(id)&&o.days[id]&&typeof o.days[id]==='object')await db.doc('days/'+id).set(o.days[id],{merge:true});
+  if(o.mon&&typeof o.mon==='object')for(const id in o.mon)if(/^\d{4}-\d{2}$/.test(id)&&o.mon[id]&&typeof o.mon[id]==='object')await db.doc('config/mon-'+id).set({r:o.mon[id].r||{},c:o.mon[id].c||{}},{merge:true});
   return n;
 }
 $('expBtn').addEventListener('click',exportData);

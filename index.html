@@ -314,11 +314,12 @@ details.src dd{margin:0}
 <section>
   <div class="card"><details class="src"><summary>데이터 기준 · 사용 방법 · 볼 수 있는 사람 관리</summary>
     <dl>
+      <dt>사이트 주소</dt><dd><span class="siteUrl" style="overflow-wrap:anywhere"></span> <button type="button" class="btn" data-copyurl style="margin-left:6px">주소 복사</button></dd>
       <dt>로그인 계정</dt><dd><span id="acct"></span> <button type="button" class="btn" id="outBtn" style="margin-left:6px">로그아웃</button></dd>
       <dt>볼 수 있는 사람 추가·삭제</dt><dd>관리자 계정으로 로그인하면 위쪽에 <b>열람자 관리</b> 탭이 보입니다. 거기서 구글 메일 주소를 넣어 초대하거나 목록에서 지웁니다. 명단에 없는 계정은 로그인해도 내용을 볼 수 없습니다.</dd>
       <dt>체크 권한</dt><dd>초대할 때 "체크 가능"으로 주면 O/X를 바꿀 수 있고, "보기만"으로 주면 조회만 됩니다. 열람자 관리에서 언제든 바꿀 수 있습니다.</dd>
       <dt>즐겨찾기</dt><dd>☆를 누르면 맨 위로 올라갑니다. 모든 사람에게 같은 목록·같은 순서로 보입니다. 순서는 편집 모드에서 ▲▼로 바꿉니다.</dd>
-      <dt>신규 ETF 추가</dt><dd>"체크 편집"을 켜고 전체 ETF 아래 <b>신규 ETF 추가</b>를 누릅니다. 종목코드·종목명·상장일을 넣으면 목록 맨 위에 올라오고, 같은 창에서 지울 수 있습니다.</dd>
+      <dt>신규 ETF 추가</dt><dd>전체 ETF 검색창 아래 <b>신규 ETF 추가</b>를 누릅니다(체크 권한이 있는 계정에만 보입니다). 종목코드·종목명·상장일을 넣으면 목록 맨 위에 올라오고, 같은 창에서 지울 수 있습니다.</dd>
       <dt>ETF 목록</dt><dd>네이버 금융 기준 KODEX·KoAct 전 종목과 상장일, <span id="srcDate"></span> 조회. 시가총액은 조회 시점 기준입니다.</dd>
       <dt>레버리지·인버스</dt><dd>종목명에 레버리지·인버스·2X가 들어간 종목. 퇴직연금 편입이 제한되는 유형이라 따로 표시했습니다.</dd>
       <dt>타행 대비 공백</dt><dd>다른 5개 은행 중 3곳 이상이 편입했는데 해당 은행만 없는 ETF.</dd>
@@ -341,6 +342,7 @@ details.src dd{margin:0}
     </div>
     <p id="aMsg" style="font-size:13px;color:var(--crit-ink);margin-top:6px"></p>
     <div class="adm-list" id="aList"></div>
+    <div class="r" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--grid);margin-top:12px;padding-top:10px;font-size:13.5px"><b>보드 주소</b><span class="siteUrl" style="flex:1 1 200px;min-width:0;overflow-wrap:anywhere"></span><button type="button" class="btn" data-copyurl>주소 복사</button></div>
     <p class="note">명단에 있는 구글 계정만 이 보드를 볼 수 있습니다. 삭제하면 그 계정은 바로 볼 수 없게 됩니다. 초대한 뒤 이 페이지 주소를 그분께 보내 주세요.</p>
   </div>
 </section>
@@ -617,7 +619,7 @@ function renderList(){
   if(left>0)m+=`<button type="button" class="btn" data-more="5">5개 더 보기</button><button type="button" class="btn pri" data-more="10">10개 더 보기</button>`;
   if(show.length>PAGE)m+=`<button type="button" class="btn" data-more="0">처음 10개만</button>`;
   $('more').innerHTML=m;
-  $('acts').innerHTML=(editable()?'<button type="button" class="btn pri" data-act="new">신규 ETF 추가</button><button type="button" class="btn" data-act="bulk">일괄 입력</button>':'')+'<button type="button" class="btn" data-act="copy">표 복사 (엑셀용)</button>';
+  $('acts').innerHTML=(writable()?'<button type="button" class="btn pri" data-act="new">신규 ETF 추가</button>':'')+(editable()?'<button type="button" class="btn" data-act="bulk">일괄 입력</button>':'')+'<button type="button" class="btn" data-act="copy">표 복사 (엑셀용)</button>';
 }
 function renderChips(){
   const list=base().filter(e=>(!V.cat||e.t===V.cat)&&(!V.brand||e.k===V.brand));
@@ -779,7 +781,7 @@ $('newOv').addEventListener('click',e=>{if(e.target===$('newOv'))$('newOv').hidd
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('newOv').hidden=true;});
 $('nApply').addEventListener('click',()=>{
   const c=$('nCode').value.trim().toUpperCase(),n=$('nName').value.trim(),d=$('nDate').value.replace(/-/g,''),msg=$('nMsg');
-  if(!editable()){msg.textContent='편집 모드에서만 추가할 수 있습니다.';return;}
+  if(!writable()){msg.textContent='체크 권한이 있는 계정만 추가할 수 있습니다.';return;}
   if(!CODE.test(c)){msg.textContent='종목코드는 숫자·영문 6자리입니다. 예: 0261H0';return;}
   if(EMAP[c]){msg.textContent='이미 목록에 있는 종목입니다: '+EMAP[c].n;return;}
   if(n.length<3){msg.textContent='종목명을 입력해 주세요.';return;}
@@ -878,6 +880,13 @@ async function addViewer(){
 }
 $('aAdd').addEventListener('click',addViewer);
 $('aEmail').addEventListener('keydown',e=>{if(e.key==='Enter')addViewer();});
+
+/* ---------- 사이트 주소 ---------- */
+const SITE=location.origin+location.pathname;
+document.querySelectorAll('.siteUrl').forEach(el=>{el.textContent=SITE;});
+document.querySelectorAll('[data-copyurl]').forEach(b=>b.addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(SITE);toast('주소를 복사했습니다.');}catch(e){toast(SITE);}
+}));
 
 /* ---------- 백업: 내보내기 · 가져오기 ---------- */
 function exportData(){
